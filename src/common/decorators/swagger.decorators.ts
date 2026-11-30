@@ -1,4 +1,5 @@
 import type { Type } from '@nestjs/common';
+import type { ApiResponseOptions } from '@nestjs/swagger';
 
 import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
@@ -17,6 +18,7 @@ import { PaginatedResponseDto, PaginationMetaDto } from '../../shared/dtos/pagin
 
 type ErrorClass = Type<BaseError<unknown>> & {
   code: string;
+  headers?: ApiResponseOptions['headers'];
   message: string;
   status: number;
 };
@@ -31,6 +33,7 @@ type SwaggerOptions = {
   access: boolean;
   description: string;
   metaModel?: Type;
+  status?: HttpStatus;
   title: string;
 };
 
@@ -69,7 +72,7 @@ export const ApiPaginated = (
 
 export const ApiOk = (
   model: Type,
-  { access, description, metaModel, title }: SwaggerOptions,
+  { access, description, metaModel, status = HttpStatus.OK, title }: SwaggerOptions,
 ): ClassDecorator & MethodDecorator => {
   const summary = `${title}${access ? ' 🔒' : ''}`;
 
@@ -94,11 +97,12 @@ export const ApiOk = (
   return applyDecorators(
     access ? ApiBearerAuth('access-token') : ApiBearerAuth('none'),
     ApiOperation({ summary }),
-    ApiOkResponse({
+    ApiResponse({
       description,
       schema: {
         allOf,
       },
+      status,
     }),
   );
 };
@@ -122,6 +126,7 @@ export const ApiErrors = (...errors: ErrorClass[]): ClassDecorator & MethodDecor
 
     return ApiResponse({
       description: `${ErrorCtor.code}: ${ErrorCtor.message}`,
+      headers: ErrorCtor.headers,
       schema: {
         allOf: [
           { $ref: getSchemaPath(ApiErrorDto) },

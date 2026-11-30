@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
 
@@ -7,7 +19,7 @@ import type { UserInterface } from '../../shared/interfaces/user.interface';
 import { ApiEmpty, ApiErrors, ApiOk, ApiPaginated } from '../../common/decorators/swagger.decorators';
 import { User } from '../../common/decorators/user.decorator';
 import { AuthGuard } from '../../common/guards';
-import { InternalServerError } from '../../error-handler/errors/common.errors';
+import { InternalServerError, TooManyRequestsError } from '../../error-handler/errors/common.errors';
 import { DtoValidationErrors } from '../../error-handler/errors/dto-validation.errors';
 import { TodoNotFoundError } from '../../error-handler/errors/todo.errors';
 import { UserIsNotAuthorizedError } from '../../error-handler/errors/user.errors';
@@ -31,10 +43,11 @@ const uuidPipe = new ParseUUIDPipe({
 export class TodosController {
   constructor(private readonly todoService: TodosService) {}
 
-  @ApiErrors(DtoValidationErrors, UserIsNotAuthorizedError, InternalServerError)
+  @ApiErrors(DtoValidationErrors, UserIsNotAuthorizedError, InternalServerError, TooManyRequestsError)
   @ApiOk(TodoResponseDto, {
     access: true,
     description: 'Create new todo item for user',
+    status: HttpStatus.CREATED,
     title: 'Create todo',
   })
   @Post()
@@ -47,7 +60,7 @@ export class TodosController {
     });
   }
 
-  @ApiErrors(DtoValidationErrors, UserIsNotAuthorizedError, InternalServerError)
+  @ApiErrors(DtoValidationErrors, UserIsNotAuthorizedError, InternalServerError, TooManyRequestsError)
   @ApiPaginated(TodoResponseDto, {
     access: true,
     description: 'Get all todo items for user',
@@ -64,7 +77,13 @@ export class TodosController {
     });
   }
 
-  @ApiErrors(DtoValidationErrors, TodoNotFoundError, UserIsNotAuthorizedError, InternalServerError)
+  @ApiErrors(
+    DtoValidationErrors,
+    TodoNotFoundError,
+    UserIsNotAuthorizedError,
+    InternalServerError,
+    TooManyRequestsError,
+  )
   @ApiOk(TodoResponseDto, {
     access: true,
     description: 'Get todo item for user',
@@ -85,14 +104,26 @@ export class TodosController {
     description: 'Todo was successfully deleted',
     title: 'Remove Todo',
   })
-  @ApiErrors(DtoValidationErrors, TodoNotFoundError, UserIsNotAuthorizedError, InternalServerError)
+  @ApiErrors(
+    DtoValidationErrors,
+    TodoNotFoundError,
+    UserIsNotAuthorizedError,
+    InternalServerError,
+    TooManyRequestsError,
+  )
   @Delete(':id')
   @UseGuards(AuthGuard)
   async remove(@Param('id', uuidPipe) id: string, @User() { userId }: UserInterface): Promise<void> {
     await this.todoService.remove(userId, id);
   }
 
-  @ApiErrors(DtoValidationErrors, TodoNotFoundError, UserIsNotAuthorizedError, InternalServerError)
+  @ApiErrors(
+    DtoValidationErrors,
+    TodoNotFoundError,
+    UserIsNotAuthorizedError,
+    InternalServerError,
+    TooManyRequestsError,
+  )
   @ApiOk(TodoResponseDto, {
     access: true,
     description: 'Update todo item for user',

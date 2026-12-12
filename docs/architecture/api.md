@@ -176,7 +176,7 @@ Unknown properties are rejected with `DTO_VALIDATION_ERROR` 422 (`whitelist` + `
 | Param         | Type                                  | Required | Default     | Description                       |
 | ------------- | ------------------------------------- | -------- | ----------- | --------------------------------- |
 | `limit`       | `integer` (1-100)                     | no       | `10`        | Items per page                    |
-| `offset`      | `integer` (≥ 0)                       | no       | `0`         | Number of rows to skip (0-based)  |
+| `offset`      | `integer` (0-10000)                   | no       | `0`         | Number of rows to skip (0-based)  |
 | `completed`   | `boolean` (`true`/`false`)            | no       | —           | Filter by completion status       |
 | `search`      | `string` (≤ 100 chars)                | no       | —           | Case-insensitive substring search |
 | `searchField` | `title` \| `description`              | no       | `title`     | Field to search in                |

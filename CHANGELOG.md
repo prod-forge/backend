@@ -1,5 +1,13 @@
 # Changelog
 
+# [1.2.0](https://github.com/prod-forge/backend/compare/v1.1.0...v1.2.0) (2026-12-12)
+
+### Bug Fixes
+
+- **auth:** match the login email case-insensitively ([#77](https://github.com/prod-forge/backend/issues/77)) ([2914350](https://github.com/prod-forge/backend/commit/29143500a68c0406b909fd76471fe555b0003c5d)), closes [#75](https://github.com/prod-forge/backend/issues/75)
+- **todos:** trim and reject empty or whitespace-only todo titles ([#78](https://github.com/prod-forge/backend/issues/78)) ([e158e36](https://github.com/prod-forge/backend/commit/e158e36c60c5284bb83fe15da97d7a9e08e92985)), closes [#74](https://github.com/prod-forge/backend/issues/74)
+- **todos:** type searchField as TodoSearchField ([#80](https://github.com/prod-forge/backend/issues/80)) ([371cb2b](https://github.com/prod-forge/backend/commit/371cb2b6070077b5182727086b87b35f53df9c68)), closes [#76](https://github.com/prod-forge/backend/issues/76)
+
 # [1.1.0](https://github.com/prod-forge/backend/compare/v1.0.1...v1.1.0) (2026-11-27)
 
 ### Bug Fixes

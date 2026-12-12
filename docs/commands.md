@@ -14,7 +14,7 @@ Commands for working with the project. How to add code is in [architecture/patte
 | PostgreSQL | 18        | Or via Docker Compose                  |
 | Redis      | 8         | Or via Docker Compose                  |
 
-CI and the Docker image use Node.js 26.13.0, the current LTS (`NODE_VERSION` in the workflows, `node:26.13.0-alpine` in the `Dockerfile`). Local development on Node 24.15 or newer still works.
+CI and the Docker image use Node.js 26.15.0, the current LTS (`NODE_VERSION` in the workflows, `node:26.15.0-alpine` in the `Dockerfile`). Local development on Node 24.15 or newer still works.
 
 ---
 

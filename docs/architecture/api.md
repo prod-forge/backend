@@ -144,7 +144,7 @@ Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.c
 
 | Field         | Type      | Required | Default | Description                    |
 | ------------- | --------- | -------- | ------- | ------------------------------ |
-| `title`       | `string`  | yes      | —       | Todo title (≤ 200 chars)       |
+| `title`       | `string`  | yes      | —       | Todo title (trimmed, 1–200 chars) |
 | `description` | `string`  | no       | —       | Optional detail (≤ 2000 chars) |
 | `completed`   | `boolean` | no       | `false` | Completion status              |
 
@@ -261,7 +261,7 @@ Unknown properties are rejected with `DTO_VALIDATION_ERROR` 422 (`whitelist` + `
 
 | Field         | Type      | Required | Description                    |
 | ------------- | --------- | -------- | ------------------------------ |
-| `title`       | `string`  | no       | Todo title (≤ 200 chars)       |
+| `title`       | `string`  | no       | Todo title (trimmed, 1–200 chars) |
 | `description` | `string`  | no       | Optional detail (≤ 2000 chars) |
 | `completed`   | `boolean` | no       | Completion status              |
 

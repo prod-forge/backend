@@ -2,6 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
+import { NoNulChar } from '../../../../common/decorators/no-nul-char.decorator';
 import { TODOS_MAX_PAGE_SIZE } from '../../../../features/todos/constants/todos.constants';
 import { SortOrder, TodoSearchField, TodoSortField } from '../../../../features/todos/interfaces/queries.enum';
 
@@ -42,6 +43,7 @@ export class TodosQueryDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
+  @NoNulChar()
   search?: string;
 
   @ApiPropertyOptional({ enum: TodoSearchField, example: TodoSearchField.TITLE })

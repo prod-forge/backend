@@ -57,6 +57,14 @@ describe('Todos API (e2e)', () => {
         expect(body.details).toHaveProperty('search');
       });
 
+      it('returns 422 when search contains a NUL character', async () => {
+        const res = await request(server).get(`${TODOS_URL}?search=a%00b`).set(authHeaders).expect(422);
+        const body = res.body as ErrorBody;
+
+        expect(body.code).toBe('DTO_VALIDATION_ERROR');
+        expect(body.details).toHaveProperty('search');
+      });
+
       it('returns 422 when limit is above maximum', async () => {
         const res = await request(server).get(`${TODOS_URL}?limit=101`).set(authHeaders).expect(422);
         const body = res.body as ErrorBody;
@@ -276,6 +284,26 @@ describe('Todos API (e2e)', () => {
         expect(body.details).toHaveProperty('description');
       });
 
+      it('returns 422 when title contains a NUL character', async () => {
+        const res = await request(server).post(TODOS_URL).set(authHeaders).send({ title: 'a\u0000b' }).expect(422);
+        const body = res.body as ErrorBody;
+
+        expect(body.code).toBe('DTO_VALIDATION_ERROR');
+        expect(body.details).toHaveProperty('title');
+      });
+
+      it('returns 422 when description contains a NUL character', async () => {
+        const res = await request(server)
+          .post(TODOS_URL)
+          .set(authHeaders)
+          .send({ description: 'a\u0000b', title: 'ok' })
+          .expect(422);
+        const body = res.body as ErrorBody;
+
+        expect(body.code).toBe('DTO_VALIDATION_ERROR');
+        expect(body.details).toHaveProperty('description');
+      });
+
       it('returns 422 when title is not a string', async () => {
         const res = await request(server).post(TODOS_URL).set(authHeaders).send({ title: 123 }).expect(422);
         const body = res.body as ErrorBody;
@@ -387,6 +415,30 @@ describe('Todos API (e2e)', () => {
 
         expect(body.code).toBe('DTO_VALIDATION_ERROR');
         expect(body.details).toHaveProperty('completed');
+      });
+
+      it('returns 422 when title contains a NUL character', async () => {
+        const res = await request(server)
+          .patch(`${TODOS_URL}/${patchTargetId}`)
+          .set(authHeaders)
+          .send({ title: 'a\u0000b' })
+          .expect(422);
+        const body = res.body as ErrorBody;
+
+        expect(body.code).toBe('DTO_VALIDATION_ERROR');
+        expect(body.details).toHaveProperty('title');
+      });
+
+      it('returns 422 when description contains a NUL character', async () => {
+        const res = await request(server)
+          .patch(`${TODOS_URL}/${patchTargetId}`)
+          .set(authHeaders)
+          .send({ description: 'a\u0000b' })
+          .expect(422);
+        const body = res.body as ErrorBody;
+
+        expect(body.code).toBe('DTO_VALIDATION_ERROR');
+        expect(body.details).toHaveProperty('description');
       });
 
       it('returns 422 when body contains a non-whitelisted field', async () => {

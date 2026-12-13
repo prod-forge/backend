@@ -9,7 +9,6 @@ Deferred known problems, so they are not rediscovered (or silently "fixed") in e
 - [#22](https://github.com/prod-forge/backend/issues/22) — Route Prometheus alerts to SNS through Alertmanager.
 - [#23](https://github.com/prod-forge/backend/issues/23) — Add SLO burn-rate alerts for the API.
 - [#52](https://github.com/prod-forge/backend/issues/52) — Count guard-rejected requests (401, 429) in `http_requests_total`.
-- [#83](https://github.com/prod-forge/backend/issues/83) — Expose the `Retry-After` header to browsers in the CORS options.
 - [#84](https://github.com/prod-forge/backend/issues/84) — Treat `%` and `_` as plain characters in the todo search.
 - [#85](https://github.com/prod-forge/backend/issues/85) — Reject a NUL character in todo text and search with a 422 instead of a 500.
 - [#86](https://github.com/prod-forge/backend/issues/86) — Limit `offset` in the todo list query so a huge value returns 422 instead of 500.

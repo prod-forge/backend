@@ -36,8 +36,8 @@ describe('buildCorsOptions', () => {
   });
 
   describe('positive cases', () => {
-    it('exposes the trace id header to the web client', () => {
-      expect(buildCorsOptions(makeConfig()).exposedHeaders).toEqual(['X-Trace-Id']);
+    it('exposes the trace id and retry-after headers to the web client', () => {
+      expect(buildCorsOptions(makeConfig()).exposedHeaders).toEqual(['X-Trace-Id', 'Retry-After']);
     });
 
     it('allows a listed origin', () => {

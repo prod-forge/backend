@@ -107,7 +107,7 @@ Example:
 // src/app.cors.ts
 export const buildCorsOptions = (configApi: ConfigType<typeof apiConfig>): CorsOptions => ({
   credentials: true,
-  exposedHeaders: ['X-Trace-Id'],
+  exposedHeaders: ['X-Trace-Id', 'Retry-After'],
   origin: (origin, cb) => {
     if (!origin) {
       cb(null, configApi.apiAllowNonBrowserOrigins);
@@ -122,7 +122,7 @@ export const buildCorsOptions = (configApi: ConfigType<typeof apiConfig>): CorsO
 app.enableCors(buildCorsOptions(configApi));
 ```
 
-This allows only trusted origins to access the API. `exposedHeaders` lets the web client read the `X-Trace-Id` response header cross-origin (browsers hide non-simple headers otherwise), so an error can be matched to its backend logs.
+This allows only trusted origins to access the API. `exposedHeaders` lets the web client read the `X-Trace-Id` and `Retry-After` response headers cross-origin (browsers hide non-simple headers otherwise), so an error can be matched to its backend logs and rate-limited requests know how long to wait.
 
 ## Rate Limiting
 

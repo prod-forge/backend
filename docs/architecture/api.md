@@ -128,6 +128,8 @@ Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.c
 
 > Base path: `/api/v1/todos` · Auth required on all routes
 
+Text inputs (`title`, `description`, and `search`) must not contain a NUL (`\u0000`) character; PostgreSQL cannot store NUL bytes in text columns, so requests carrying one fail validation with `DTO_VALIDATION_ERROR` 422.
+
 ---
 
 #### `POST /api/v1/todos` — Create Todo
@@ -142,11 +144,11 @@ Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.c
 }
 ```
 
-| Field         | Type      | Required | Default | Description                    |
-| ------------- | --------- | -------- | ------- | ------------------------------ |
-| `title`       | `string`  | yes      | —       | Todo title (trimmed, 1–200 chars) |
-| `description` | `string`  | no       | —       | Optional detail (≤ 2000 chars) |
-| `completed`   | `boolean` | no       | `false` | Completion status              |
+| Field         | Type      | Required | Default | Description                               |
+| ------------- | --------- | -------- | ------- | ----------------------------------------- |
+| `title`       | `string`  | yes      | —       | Todo title (trimmed, 1–200 chars, no NUL) |
+| `description` | `string`  | no       | —       | Optional detail (≤ 2000 chars, no NUL)    |
+| `completed`   | `boolean` | no       | `false` | Completion status                         |
 
 **Response `201`**
 
@@ -178,7 +180,7 @@ Unknown properties are rejected with `DTO_VALIDATION_ERROR` 422 (`whitelist` + `
 | `limit`       | `integer` (1-100)                     | no       | `10`        | Items per page                    |
 | `offset`      | `integer` (≥ 0)                       | no       | `0`         | Number of rows to skip (0-based)  |
 | `completed`   | `boolean` (`true`/`false`)            | no       | —           | Filter by completion status       |
-| `search`      | `string` (≤ 100 chars)                | no       | —           | Case-insensitive substring search |
+| `search`      | `string` (≤ 100 chars)                | no       | —           | Case-insensitive substring search (no NUL) |
 | `searchField` | `title` \| `description`              | no       | `title`     | Field to search in                |
 | `sortBy`      | `title` \| `completed` \| `createdAt` | no       | `createdAt` | Sort field                        |
 | `order`       | `asc` \| `desc`                       | no       | `desc`      | Sort direction                    |
@@ -259,11 +261,11 @@ Unknown properties are rejected with `DTO_VALIDATION_ERROR` 422 (`whitelist` + `
 }
 ```
 
-| Field         | Type      | Required | Description                    |
-| ------------- | --------- | -------- | ------------------------------ |
-| `title`       | `string`  | no       | Todo title (trimmed, 1–200 chars) |
-| `description` | `string`  | no       | Optional detail (≤ 2000 chars) |
-| `completed`   | `boolean` | no       | Completion status              |
+| Field         | Type      | Required | Description                               |
+| ------------- | --------- | -------- | ----------------------------------------- |
+| `title`       | `string`  | no       | Todo title (trimmed, 1–200 chars, no NUL) |
+| `description` | `string`  | no       | Optional detail (≤ 2000 chars, no NUL)    |
+| `completed`   | `boolean` | no       | Completion status                         |
 
 Fields left out of the body keep their current value.
 

@@ -286,7 +286,7 @@ Custom metrics (default `@prometheus-io/client` process metrics, formerly `prom-
 
 | Metric                          | Type      | Labels                      | Description                                                                                 |
 | ------------------------------- | --------- | --------------------------- | ------------------------------------------------------------------------------------------- |
-| `http_requests_total`           | counter   | `method`, `route`, `status` | Completed requests, recorded once per request (errors use the error status)                 |
+| `http_requests_total`           | counter   | `method`, `route`, `status` | Completed requests, recorded once per request, including guard rejections (401, 429)        |
 | `http_request_duration_seconds` | histogram | `method`, `route`, `status` | Request duration                                                                            |
 | `http_requests_in_flight`       | gauge     | none                        | Requests being processed; decremented exactly once, also when a handler throws              |
 | `http_errors_total`             | counter   | `method`, `route`, `status` | Requests that ended in an exception (recorded by the exception filter)                      |

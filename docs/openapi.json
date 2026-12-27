@@ -293,7 +293,7 @@
             "name": "offset",
             "required": false,
             "in": "query",
-            "schema": { "minimum": 0, "default": 0, "example": 0, "type": "number" }
+            "schema": { "minimum": 0, "maximum": 10000, "default": 0, "example": 0, "type": "number" }
           },
           {
             "name": "order",

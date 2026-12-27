@@ -137,6 +137,11 @@ an error is never reported twice.
   (`NotFoundException` for unknown routes, `ThrottlerException` 429, malformed JSON 400, 413). They are expected outcomes, are
   already logged and counted in metrics, and would only add noise.
 
+The filter logs every handled exception with the same fields (`code`, `ctx`, `details`, `method`, `msg`, `path`,
+`stack`), but the level follows the same rule: 5xx responses are logged with `error`, 4xx responses (expired token 401,
+missing todo 404, validation 422, throttling 429, and so on) with `warn`. The error logs panel in
+`observability/dashboards/logs.dashboard.json` filters by `levelName="error"`, so it shows only real failures.
+
 The filter sends request context with the exception:
 
 ```shell

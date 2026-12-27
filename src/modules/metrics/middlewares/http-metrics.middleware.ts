@@ -18,15 +18,14 @@ export const httpMetricsMiddleware = (req: Request, res: Response, next: NextFun
   res.on('finish', () => {
     if (isHttpMetricsRecorded(req)) return;
 
-    const route = resolveHttpMetricsRoute(req);
-
-    // No route matched (unmatched 404, gated metrics 404): the interceptor never records those either,
-    // so there is nothing to catch up on here.
-    if (route === 'unknown') return;
+    // Requests that matched no route are not counted, like before. Nest answers unknown paths through its own
+    // catch-all route (`*path`), so `req.route` alone is not enough; guards never reject with a 404.
+    if (!req.route || res.statusCode === 404) return;
 
     // Mark first so a second finish event cannot record the same request again.
     markHttpMetricsRecorded(req);
 
+    const route = resolveHttpMetricsRoute(req);
     const diff = process.hrtime(start);
     const duration = diff[0] + diff[1] / 1e9;
     const status = res.statusCode.toString();

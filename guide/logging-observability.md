@@ -299,6 +299,12 @@ Custom metrics (default `@prometheus-io/client` process metrics, formerly `prom-
 
 The `route` label is the route template (for example `/api/v1/todos/:id`), never the raw URL, so cardinality stays bounded.
 
+`http_requests_total` and `http_request_duration_seconds` are recorded in two places. `HttpMetricsInterceptor` records every
+request that reaches a handler. Nest runs guards before interceptors, so a request rejected by a guard (401, 429) is recorded
+by `httpMetricsMiddleware` when the response finishes; each request is counted once. Requests to unknown paths are not
+counted. Rejected requests are part of the totals below, so during a flood of 429 responses the 5xx share and the p95 latency
+look slightly better than for the accepted requests alone.
+
 `db_slow_query_mean_ms` needs the `pg_stat_statements` extension (see [Database Management](./database-management.md)). When it is missing, a warning is logged once and the gauge stays empty; `/metrics` keeps working.
 
 The database ping behind `service_health_status` runs at most once per `HEALTH_CHECK_TRIGGER_MS` (default 15000), so frequent scrapes do not hit the database each time.

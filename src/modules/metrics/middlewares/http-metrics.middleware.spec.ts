@@ -74,6 +74,26 @@ describe('httpMetricsMiddleware', () => {
       expect(mockDurationLabels).not.toHaveBeenCalled();
     });
 
+    it('does not record an unknown path answered by the Nest catch-all route', () => {
+      const { fireFinish, next, req, res } = makeReqRes({ baseUrl: '/api', route: { path: '*path' }, statusCode: 404 });
+
+      httpMetricsMiddleware(req, res, next);
+      fireFinish();
+
+      expect(mockCounterLabels).not.toHaveBeenCalled();
+      expect(mockDurationLabels).not.toHaveBeenCalled();
+    });
+
+    it('does not record a response sent by a mounted middleware without a route', () => {
+      const { fireFinish, next, req, res } = makeReqRes({ baseUrl: '/swagger', route: undefined, statusCode: 200 });
+
+      httpMetricsMiddleware(req, res, next);
+      fireFinish();
+
+      expect(mockCounterLabels).not.toHaveBeenCalled();
+      expect(mockDurationLabels).not.toHaveBeenCalled();
+    });
+
     it('does not record the same request twice if finish fires twice', () => {
       const { fireFinish, next, req, res } = makeReqRes({ statusCode: 401 });
 

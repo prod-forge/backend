@@ -16,7 +16,7 @@ HTTP Request
      │
      ▼
 [Middlewares]
-  metricsGate → httpContext → traceId → sentryContext (if Sentry on)
+  metricsGate → httpMetrics → httpContext → traceId → sentryContext (if Sentry on)
   → body parsers + request logging → helmet (production) → compression → CORS
   → requestTracking (module middleware)
      │
@@ -174,18 +174,19 @@ Every error is logged via `LoggerService`, counted in `http_errors_total` (statu
 
 ## Request Lifecycle (example: `GET /api/v1/todos`)
 
-1. `traceIdMiddleware` — resolves the trace ID (active span, incoming `X-Trace-Id` of at most 64 word characters or `-`, else a new UUID), sets the `X-Trace-Id` response header and the `AsyncLocalStorage` context
-2. `loggingMiddleware` — logs incoming request with trace ID
-3. `UserThrottlerGuard` — checks the rate-limit bucket in Redis (per user, else per IP)
-4. `AuthGuard` — verifies the signed Bearer JWT, sets `req.userId`
-5. `ValidationPipe` — transforms and validates query params
-6. `TodosController.findAll` — delegates to `TodosService`
-7. `TodosService.findAll` — checks Redis cache; on miss queries DB, stores result
-8. `TodosRepository.findAll` — runs `$transaction([findMany, count])`
-9. `plainToInstance(TodosResponseDto, ...)` — shapes controller response
-10. `ClassSerializerInterceptor` — applies `@Expose()` rules
-11. `UnifiedResponseInterceptor` — wraps to `{ data, meta }`
-12. `HttpMetricsInterceptor` — increments Prometheus counters
+1. `httpMetricsMiddleware` — on response finish, records requests rejected by a guard (401, 429), which never reach `HttpMetricsInterceptor`; unknown paths are not recorded
+2. `traceIdMiddleware` — resolves the trace ID (active span, incoming `X-Trace-Id` of at most 64 word characters or `-`, else a new UUID), sets the `X-Trace-Id` response header and the `AsyncLocalStorage` context
+3. `loggingMiddleware` — logs incoming request with trace ID
+4. `UserThrottlerGuard` — checks the rate-limit bucket in Redis (per user, else per IP)
+5. `AuthGuard` — verifies the signed Bearer JWT, sets `req.userId`
+6. `ValidationPipe` — transforms and validates query params
+7. `TodosController.findAll` — delegates to `TodosService`
+8. `TodosService.findAll` — checks Redis cache; on miss queries DB, stores result
+9. `TodosRepository.findAll` — runs `$transaction([findMany, count])`
+10. `plainToInstance(TodosResponseDto, ...)` — shapes controller response
+11. `ClassSerializerInterceptor` — applies `@Expose()` rules
+12. `UnifiedResponseInterceptor` — wraps to `{ data, meta }`
+13. `HttpMetricsInterceptor` — increments Prometheus counters
 
 ---
 

@@ -36,7 +36,7 @@ POST /api/v1/auth/login
 -> 200 { "data": { "accessToken": "<jwt>", "expiresIn": 3600 } }
 ```
 
-`email` must be a valid address of at most 254 chars (otherwise `DTO_VALIDATION_ERROR` 422). An unknown email returns 401 `USER_IS_NOT_AUTHORIZED`. The endpoint is a development stub and checks no password. `AuthGuard` verifies the signature and expiry through `AuthService.verifyToken` and sets `req.userId` from `sub`; a missing header, a non-Bearer prefix, a bad signature or an expired token all return 401 `USER_IS_NOT_AUTHORIZED`. Tokens are signed with `JWT_SECRET` and live for `JWT_TTL` seconds. For a token without calling the API run `npm run token:issue -- <userId>`.
+`email` is trimmed and lowercased, then must be a valid address of at most 254 chars (otherwise `DTO_VALIDATION_ERROR` 422). An unknown email returns 401 `USER_IS_NOT_AUTHORIZED`. The endpoint is a development stub and checks no password. `AuthGuard` verifies the signature and expiry through `AuthService.verifyToken` and sets `req.userId` from `sub`; a missing header, a non-Bearer prefix, a bad signature or an expired token all return 401 `USER_IS_NOT_AUTHORIZED`. Tokens are signed with `JWT_SECRET` and live for `JWT_TTL` seconds. For a token without calling the API run `npm run token:issue -- <userId>`.
 
 Routes marked `@Public()` (login, client logs, health, metrics, version) do not require this header. Unprotected routes never inspect it.
 
@@ -69,7 +69,7 @@ Excluded from the envelope: `/metrics`, `/metrics/database`, `/health`, `/health
 
 ### Trace id
 
-Every response carries an `X-Trace-Id` header (the active OpenTelemetry trace id, else an incoming `X-Trace-Id` of at most 64 letters, digits, `_` or `-`, else a new UUID). CORS exposes it to browser scripts (`exposedHeaders: ['X-Trace-Id']`), so clients can read it from error responses to correlate with server logs.
+Every response carries an `X-Trace-Id` header (the active OpenTelemetry trace id, else an incoming `X-Trace-Id` of at most 64 letters, digits, `_` or `-`, else a new UUID). CORS exposes it to browser scripts (`exposedHeaders: ['X-Trace-Id', 'Retry-After']`), so clients can read it from error responses to correlate with server logs.
 
 ---
 
@@ -116,7 +116,7 @@ Defined in `ErrorCodes` but not returned by any route today: `USER_NOT_FOUND`, `
 
 Global `UserThrottlerGuard` applied to all routes except the health, metrics and version routes (`@SkipThrottle()`). The bucket key is the user id from a valid Bearer token, else the client IP (`req.ip`, see `TRUST_PROXY`). State lives in Redis, with a per-instance in-memory fallback while Redis is unreachable (`ThrottlerStorage`, same rules as the Redis script). Rate limiting is off when `THROTTLE_ENABLED=false`.
 
-Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.common` overrides them locally with `10` per `20000` ms. Per-route overrides: login 5 per minute, client logs 20 per minute. A throttled request returns 429 `TOO_MANY_REQUESTS`.
+Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.common` overrides them locally with `10` per `20000` ms. Per-route overrides: login 5 per minute, client logs 20 per minute. A throttled request returns 429 `TOO_MANY_REQUESTS` with a `Retry-After` header, which CORS exposes to browser scripts so cross-origin clients can read how long to wait.
 
 ---
 
@@ -127,6 +127,8 @@ Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.c
 ### Todos
 
 > Base path: `/api/v1/todos` · Auth required on all routes
+
+Text inputs (`title`, `description`, and `search`) must not contain a NUL (`\u0000`) character; PostgreSQL cannot store NUL bytes in text columns, so requests carrying one fail validation with `DTO_VALIDATION_ERROR` 422.
 
 ---
 
@@ -142,11 +144,11 @@ Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.c
 }
 ```
 
-| Field         | Type      | Required | Default | Description                    |
-| ------------- | --------- | -------- | ------- | ------------------------------ |
-| `title`       | `string`  | yes      | —       | Todo title (≤ 200 chars)       |
-| `description` | `string`  | no       | —       | Optional detail (≤ 2000 chars) |
-| `completed`   | `boolean` | no       | `false` | Completion status              |
+| Field         | Type      | Required | Default | Description                               |
+| ------------- | --------- | -------- | ------- | ----------------------------------------- |
+| `title`       | `string`  | yes      | —       | Todo title (trimmed, 1–200 chars, no NUL) |
+| `description` | `string`  | no       | —       | Optional detail (≤ 2000 chars, no NUL)    |
+| `completed`   | `boolean` | no       | `false` | Completion status                         |
 
 **Response `201`**
 
@@ -176,9 +178,9 @@ Unknown properties are rejected with `DTO_VALIDATION_ERROR` 422 (`whitelist` + `
 | Param         | Type                                  | Required | Default     | Description                       |
 | ------------- | ------------------------------------- | -------- | ----------- | --------------------------------- |
 | `limit`       | `integer` (1-100)                     | no       | `10`        | Items per page                    |
-| `offset`      | `integer` (≥ 0)                       | no       | `0`         | Number of rows to skip (0-based)  |
+| `offset`      | `integer` (0-10000)                   | no       | `0`         | Number of rows to skip (0-based)  |
 | `completed`   | `boolean` (`true`/`false`)            | no       | —           | Filter by completion status       |
-| `search`      | `string` (≤ 100 chars)                | no       | —           | Case-insensitive substring search |
+| `search`      | `string` (≤ 100 chars)                | no       | —           | Case-insensitive substring search (no NUL) |
 | `searchField` | `title` \| `description`              | no       | `title`     | Field to search in                |
 | `sortBy`      | `title` \| `completed` \| `createdAt` | no       | `createdAt` | Sort field                        |
 | `order`       | `asc` \| `desc`                       | no       | `desc`      | Sort direction                    |
@@ -259,11 +261,11 @@ Unknown properties are rejected with `DTO_VALIDATION_ERROR` 422 (`whitelist` + `
 }
 ```
 
-| Field         | Type      | Required | Description                    |
-| ------------- | --------- | -------- | ------------------------------ |
-| `title`       | `string`  | no       | Todo title (≤ 200 chars)       |
-| `description` | `string`  | no       | Optional detail (≤ 2000 chars) |
-| `completed`   | `boolean` | no       | Completion status              |
+| Field         | Type      | Required | Description                               |
+| ------------- | --------- | -------- | ----------------------------------------- |
+| `title`       | `string`  | no       | Todo title (trimmed, 1–200 chars, no NUL) |
+| `description` | `string`  | no       | Optional detail (≤ 2000 chars, no NUL)    |
+| `completed`   | `boolean` | no       | Completion status                         |
 
 Fields left out of the body keep their current value.
 

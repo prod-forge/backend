@@ -57,8 +57,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       });
     }
     const infraError = exception instanceof HttpException;
+    // Expected client mistakes (4xx) are warnings, so the error level only holds real failures (5xx)
+    const level = error.status >= HttpStatus.INTERNAL_SERVER_ERROR ? 'error' : 'warn';
 
-    this.loggerService.error({
+    this.loggerService[level]({
       code: error.code,
       ctx: GlobalExceptionFilter.name,
       details: infraError ? exception.getResponse() : error.details,

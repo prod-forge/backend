@@ -25,9 +25,33 @@ describe('UpdateTodoDto', () => {
 
       expect(errors.map((error) => error.property)).toEqual([field]);
     });
+
+    it.each(['', '   '])('rejects empty or whitespace-only title %j', async (title) => {
+      const errors = await validate(makeDto({ title }));
+
+      expect(errors.map((error) => error.property)).toEqual(['title']);
+    });
+
+    it.each(['\u0000', 'Renamed\u0000todo', '  \u0000  '])('rejects NUL character in title %j', async (title) => {
+      const errors = await validate(makeDto({ title }));
+
+      expect(errors.map((error) => error.property)).toEqual(['title']);
+    });
+
+    it.each(['\u0000', 'detail\u0000text'])('rejects NUL character in description %j', async (description) => {
+      const errors = await validate(makeDto({ description }));
+
+      expect(errors.map((error) => error.property)).toEqual(['description']);
+    });
   });
 
   describe('positive cases', () => {
+    it('trims surrounding whitespace on title', async () => {
+      const dto = makeDto({ title: '  Renamed  ' });
+
+      expect(await validate(dto)).toHaveLength(0);
+      expect(dto.title).toBe('Renamed');
+    });
     it('keeps completed when the body sets it', async () => {
       const dto = makeDto({ completed: true });
 

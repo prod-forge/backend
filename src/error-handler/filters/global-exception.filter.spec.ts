@@ -74,12 +74,12 @@ const errorsCounterLabels = ((Counter as unknown as jest.Mock).mock.results[0].v
 
 describe('GlobalExceptionFilter', () => {
   let filter: GlobalExceptionFilter;
-  let logger: { error: jest.Mock };
+  let logger: { error: jest.Mock; warn: jest.Mock };
 
   const sentryConfigValue = { sentryDsn: '', sentryEnabled: false, sentryIgnoredErrors: [] };
 
   beforeEach(() => {
-    logger = { error: jest.fn() };
+    logger = { error: jest.fn(), warn: jest.fn() };
     filter = new GlobalExceptionFilter(logger as unknown as LoggerService, sentryConfigValue);
     jest.clearAllMocks();
     jest.mocked(RequestContext.getTraceId).mockReturnValue('ctx-trace-1');
@@ -202,12 +202,47 @@ describe('GlobalExceptionFilter', () => {
       expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
     });
 
-    it('logs error for each exception', () => {
+    it('logs 5xx responses with error level', () => {
       const { host } = makeHost({ route: { path: '/api' } });
 
       filter.catch(new Error('test'), host);
 
-      expect(logger.error).toHaveBeenCalled();
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ ctx: 'GlobalExceptionFilter', method: 'GET', path: '/api/todos' }),
+      );
+      expect(logger.warn).not.toHaveBeenCalled();
+    });
+
+    it('logs 5xx HttpException with error level', () => {
+      const { host } = makeHost({ route: { path: '/api' } });
+
+      filter.catch(new HttpException('Bad gateway', HttpStatus.BAD_GATEWAY), host);
+
+      expect(logger.error).toHaveBeenCalledTimes(1);
+      expect(logger.warn).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['TodoNotFoundError', new TodoNotFoundError('todo-1')],
+      ['NotFoundException', new NotFoundException('Cannot GET /x')],
+      ['ThrottlerException', new ThrottlerException()],
+      ['unauthorized', new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED)],
+    ])('logs 4xx %s with warn level and the same fields', (_name, exception) => {
+      const { host } = makeHost({ route: { path: '/api' } });
+
+      filter.catch(exception, host);
+
+      expect(logger.warn).toHaveBeenCalledTimes(1);
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ctx: 'GlobalExceptionFilter',
+          method: 'GET',
+          path: '/api/todos',
+        }),
+      );
+      const [fields] = logger.warn.mock.calls[0] as [Record<string, unknown>];
+      expect(Object.keys(fields).sort()).toEqual(['code', 'ctx', 'details', 'method', 'msg', 'path', 'stack']);
+      expect(logger.error).not.toHaveBeenCalled();
     });
 
     it('captures InternalServerError once with the request context trace id', () => {

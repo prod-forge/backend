@@ -219,7 +219,7 @@ with `enableOpenTelemetrySetup: true`. `shutdownTracing()` flushes spans from `S
 | `production`  | Swagger disabled, Helmet with HSTS enabled                        |
 | `test`        | Redis retry disabled, throttle limits relaxed via `.env.test`     |
 
-CORS is on in every mode: only origins in `API_ALLOWED_ORIGINS` are accepted, plus requests without an `Origin` header when `API_ALLOWED_NON_BROWSER_ORIGINS=true`. `X-Trace-Id` is exposed to browsers.
+CORS is on in every mode: only origins in `API_ALLOWED_ORIGINS` are accepted, plus requests without an `Origin` header when `API_ALLOWED_NON_BROWSER_ORIGINS=true`. `X-Trace-Id` and `Retry-After` are exposed to browsers.
 
 ---
 

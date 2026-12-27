@@ -1,6 +1,6 @@
 {
   "name": "prod-forge-todolist-backend",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Real-world backend architecture patterns, production mistakes and lessons learned building scalable systems.",
   "repository": {
     "type": "git",
@@ -85,15 +85,18 @@
   "overrides": {
     "@prisma/config": {
       "effect": "3.22.5"
+    },
+    "prisma": {
+      "mysql2": "3.27.0"
     }
   },
   "dependencies": {
     "@nestjs/common": "12.3.3",
-    "@nestjs/config": "12.1.0",
+    "@nestjs/config": "12.1.2",
     "@nestjs/core": "12.3.3",
     "@nestjs/jwt": "12.0.3",
     "@nestjs/platform-express": "12.3.3",
-    "@nestjs/swagger": "12.1.0",
+    "@nestjs/swagger": "12.2.0",
     "@nestjs/terminus": "12.1.0",
     "@nestjs/throttler": "6.7.1",
     "@opentelemetry/api": "1.10.0",

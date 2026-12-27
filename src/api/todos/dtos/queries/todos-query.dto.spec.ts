@@ -26,6 +26,12 @@ describe('TodosQueryDto', () => {
       expect(errors).not.toHaveLength(0);
     });
 
+    it.each(['\u0000', 'a\u0000b'])('rejects NUL character in search %j', async (search) => {
+      const errors = await validate(makeDto({ search }));
+
+      expect(errors.map((error) => error.property)).toEqual(['search']);
+    });
+
     it('rejects an offset greater than TODOS_MAX_OFFSET', async () => {
       const errors = await validate(makeDto({ offset: String(TODOS_MAX_OFFSET + 1) }));
 
@@ -40,6 +46,12 @@ describe('TodosQueryDto', () => {
   });
 
   describe('positive cases', () => {
+    it('accepts search without NUL characters', async () => {
+      const dto = makeDto({ search: 'buy milk' });
+
+      expect(await validate(dto)).toHaveLength(0);
+      expect(dto.search).toBe('buy milk');
+    });
     it('maps completed=true to true', async () => {
       const dto = makeDto({ completed: 'true' });
 

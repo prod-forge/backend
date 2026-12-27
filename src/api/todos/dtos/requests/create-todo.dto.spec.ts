@@ -24,6 +24,18 @@ describe('CreateTodoDto', () => {
 
       expect(errors.map((error) => error.property)).toEqual(['title']);
     });
+
+    it.each(['\u0000', 'Buy\u0000milk', '  \u0000  '])('rejects NUL character in title %j', async (title) => {
+      const errors = await validate(makeDto({ title }));
+
+      expect(errors.map((error) => error.property)).toEqual(['title']);
+    });
+
+    it.each(['\u0000', 'detail\u0000text'])('rejects NUL character in description %j', async (description) => {
+      const errors = await validate(makeDto({ description, title: 'Buy milk' }));
+
+      expect(errors.map((error) => error.property)).toEqual(['description']);
+    });
   });
 
   describe('positive cases', () => {

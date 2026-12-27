@@ -329,6 +329,18 @@ describe('TodosService', () => {
         });
       });
 
+      it.each<[string, string]>([
+        ['%', '\\%'],
+        ['_', '\\_'],
+        ['\\', '\\\\'],
+      ])('escapes LIKE character %s in search', (search, expected) => {
+        const result = service.getFilterQuery({ search });
+
+        expect(result).toEqual({
+          title: { contains: expected, mode: 'insensitive' },
+        });
+      });
+
       it('filters by search using the description field', () => {
         const result = service.getFilterQuery({ search: 'milk', searchField: TodoSearchField.DESCRIPTION });
 

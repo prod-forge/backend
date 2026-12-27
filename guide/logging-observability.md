@@ -286,7 +286,7 @@ Custom metrics (default `@prometheus-io/client` process metrics, formerly `prom-
 
 | Metric                          | Type      | Labels                      | Description                                                                                 |
 | ------------------------------- | --------- | --------------------------- | ------------------------------------------------------------------------------------------- |
-| `http_requests_total`           | counter   | `method`, `route`, `status` | Completed requests, recorded once per request (errors use the error status)                 |
+| `http_requests_total`           | counter   | `method`, `route`, `status` | Completed requests, recorded once per request, including guard rejections (401, 429)        |
 | `http_request_duration_seconds` | histogram | `method`, `route`, `status` | Request duration                                                                            |
 | `http_requests_in_flight`       | gauge     | none                        | Requests being processed; decremented exactly once, also when a handler throws              |
 | `http_errors_total`             | counter   | `method`, `route`, `status` | Requests that ended in an exception (recorded by the exception filter)                      |
@@ -298,6 +298,12 @@ Custom metrics (default `@prometheus-io/client` process metrics, formerly `prom-
 | `cache_operations_total`        | counter   | `operation`, `result`       | Cache `get`/`set`/`del`/`del_pattern` calls by outcome (`hit`, `miss`, `ok`, `error`)       |
 
 The `route` label is the route template (for example `/api/v1/todos/:id`), never the raw URL, so cardinality stays bounded.
+
+`http_requests_total` and `http_request_duration_seconds` are recorded in two places. `HttpMetricsInterceptor` records every
+request that reaches a handler. Nest runs guards before interceptors, so a request rejected by a guard (401, 429) is recorded
+by `httpMetricsMiddleware` when the response finishes; each request is counted once. Requests to unknown paths are not
+counted. Rejected requests are part of the totals below, so during a flood of 429 responses the 5xx share and the p95 latency
+look slightly better than for the accepted requests alone.
 
 `db_slow_query_mean_ms` needs the `pg_stat_statements` extension (see [Database Management](./database-management.md)). When it is missing, a warning is logged once and the gauge stays empty; `/metrics` keeps working.
 

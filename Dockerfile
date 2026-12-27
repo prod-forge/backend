@@ -15,6 +15,9 @@ RUN npm run build
 # -------- Production Stage --------
 FROM node:26.15.0-alpine AS production
 
+# The base image still ships busybox 1.38.0-r9 (CVE-2026-124747), so the patched packages come from the Alpine repository.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+
 # Create an unprivileged user
 RUN addgroup -S nodegroup && adduser -S nodeuser -G nodegroup
 

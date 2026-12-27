@@ -73,7 +73,7 @@ export class TodosService {
       }),
       ...(search && {
         [searchField]: {
-          contains: search,
+          contains: search.replace(/[\\%_]/g, '\\$&'),
           mode: 'insensitive',
         },
       }),

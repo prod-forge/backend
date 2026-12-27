@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.1](https://github.com/prod-forge/backend/compare/v1.2.0...v1.2.1) (2026-12-27)
+
+### Bug Fixes
+
+- **cors:** expose Retry-After header to browsers ([#91](https://github.com/prod-forge/backend/issues/91)) ([2bd5f92](https://github.com/prod-forge/backend/commit/2bd5f92c5995a10c2fcb28eb34785dd667a102f9)), closes [#83](https://github.com/prod-forge/backend/issues/83)
+- **deps:** fix npm audit and Trivy findings ([#93](https://github.com/prod-forge/backend/issues/93)) ([fffb850](https://github.com/prod-forge/backend/commit/fffb8503a8452d5ce5b7077358df69d8276e2529))
+- **error-handler:** log expected 4xx errors as warnings, not errors ([#88](https://github.com/prod-forge/backend/issues/88)) ([c6aa770](https://github.com/prod-forge/backend/commit/c6aa77069c2a9ca2c727427daf6462278e986829)), closes [#87](https://github.com/prod-forge/backend/issues/87)
+- **metrics:** count guard-rejected requests in http_requests_total ([#66](https://github.com/prod-forge/backend/issues/66)) ([14775cd](https://github.com/prod-forge/backend/commit/14775cd2bd1a12ebadf2059456d144f103fe03ca)), closes [#52](https://github.com/prod-forge/backend/issues/52)
+- **todos:** bound offset in TodosQueryDto so excessive values return 422 ([#89](https://github.com/prod-forge/backend/issues/89)) ([6e3493f](https://github.com/prod-forge/backend/commit/6e3493f318e20476d5b309e1ef6db345f5d75dfa)), closes [#86](https://github.com/prod-forge/backend/issues/86)
+- **todos:** reject NUL character in todo text and search ([#92](https://github.com/prod-forge/backend/issues/92)) ([7c7ecb2](https://github.com/prod-forge/backend/commit/7c7ecb2377b855c5c9afc02b122a078ee701ec61)), closes [#85](https://github.com/prod-forge/backend/issues/85)
+- **todos:** treat search wildcards as literal characters ([#90](https://github.com/prod-forge/backend/issues/90)) ([049a1e2](https://github.com/prod-forge/backend/commit/049a1e21777d6861dcf8a8391965ebf47f39ac6c)), closes [#84](https://github.com/prod-forge/backend/issues/84)
+
 # [1.2.0](https://github.com/prod-forge/backend/compare/v1.1.0...v1.2.0) (2026-12-12)
 
 ### Bug Fixes

@@ -27,3 +27,10 @@
 - **Where:** `Dockerfile` (production stage, with a comment); `ecs/migration-task.json` (`"command": ["node_modules/.bin/prisma", "migrate", "deploy"]`); `CMD ["node", "dist/src/main.js"]`.
 - **Why:** nothing runs through npm at runtime, and the npm bundled with the base image carries its own dependency tree that image scans keep flagging (the Trivy step in CI fails on HIGH/CRITICAL).
 - **If cleaned up:** keeping npm brings the scan findings back. Changing the container or migration command to `npm run ...` fails at runtime, because there is no npm in the image.
+
+## Busybox is upgraded on top of the base image
+
+- **What:** the production stage runs `apk upgrade` for `busybox`, `busybox-binsh` and `ssl_client`.
+- **Where:** `Dockerfile` (production stage, with a comment).
+- **Why:** `node:26.15.0-alpine` and `node:26.15.1-alpine` ship `busybox` 1.38.0-r9, and Trivy fails the build on CVE-2026-124747, fixed in 1.38.0-r12.
+- **If cleaned up:** remove the line once the base image ships 1.38.0-r12 or newer; before that the Trivy scan in CI fails again.

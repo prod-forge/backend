@@ -156,6 +156,24 @@ describe('Todos API (e2e)', () => {
         expect(body.data.some((t) => t.title === 'A todo')).toBe(true);
       });
 
+      it('treats % as a literal character when searching by title', async () => {
+        const createRes = await request(server)
+          .post(TODOS_URL)
+          .set(authHeaders)
+          .send({ title: '100% done' })
+          .expect(201);
+        const id = (createRes.body as DataBody<TodoItem>).data.id;
+
+        try {
+          const res = await request(server).get(TODOS_URL).query({ search: '%' }).set(authHeaders).expect(200);
+          const body = res.body as ListBody<TodoItem>;
+
+          expect(body.data.map((t) => t.title)).toEqual(['100% done']);
+        } finally {
+          await request(server).delete(`${TODOS_URL}/${id}`).set(authHeaders).expect(204);
+        }
+      });
+
       it('returns only matching todos when searching by description', async () => {
         const res = await request(server)
           .get(`${TODOS_URL}?search=desc B&searchField=description`)

@@ -69,7 +69,7 @@ Excluded from the envelope: `/metrics`, `/metrics/database`, `/health`, `/health
 
 ### Trace id
 
-Every response carries an `X-Trace-Id` header (the active OpenTelemetry trace id, else an incoming `X-Trace-Id` of at most 64 letters, digits, `_` or `-`, else a new UUID). CORS exposes it to browser scripts (`exposedHeaders: ['X-Trace-Id']`), so clients can read it from error responses to correlate with server logs.
+Every response carries an `X-Trace-Id` header (the active OpenTelemetry trace id, else an incoming `X-Trace-Id` of at most 64 letters, digits, `_` or `-`, else a new UUID). CORS exposes it to browser scripts (`exposedHeaders: ['X-Trace-Id', 'Retry-After']`), so clients can read it from error responses to correlate with server logs.
 
 ---
 
@@ -116,7 +116,7 @@ Defined in `ErrorCodes` but not returned by any route today: `USER_NOT_FOUND`, `
 
 Global `UserThrottlerGuard` applied to all routes except the health, metrics and version routes (`@SkipThrottle()`). The bucket key is the user id from a valid Bearer token, else the client IP (`req.ip`, see `TRUST_PROXY`). State lives in Redis, with a per-instance in-memory fallback while Redis is unreachable (`ThrottlerStorage`, same rules as the Redis script). Rate limiting is off when `THROTTLE_ENABLED=false`.
 
-Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.common` overrides them locally with `10` per `20000` ms. Per-route overrides: login 5 per minute, client logs 20 per minute. A throttled request returns 429 `TOO_MANY_REQUESTS`.
+Code defaults: `THROTTLE_LIMIT=60` requests per `THROTTLE_TTL=60000` ms. `.env.common` overrides them locally with `10` per `20000` ms. Per-route overrides: login 5 per minute, client logs 20 per minute. A throttled request returns 429 `TOO_MANY_REQUESTS` with a `Retry-After` header, which CORS exposes to browser scripts so cross-origin clients can read how long to wait.
 
 ---
 

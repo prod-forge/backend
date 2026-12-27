@@ -6,7 +6,7 @@ import type { apiConfig } from './config/api.config';
 export const buildCorsOptions = (configApi: ConfigType<typeof apiConfig>): CorsOptions => ({
   credentials: true,
   // Browsers hide non-simple response headers from cross-origin scripts unless listed here.
-  exposedHeaders: ['X-Trace-Id'],
+  exposedHeaders: ['X-Trace-Id', 'Retry-After'],
   origin: (origin: string | undefined, cb: (a: null, b: boolean) => void): void => {
     if (!origin) {
       cb(null, configApi.apiAllowNonBrowserOrigins);
